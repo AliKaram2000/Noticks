@@ -6,18 +6,21 @@ import android.widget.EditText;
 import android.widget.TextView;
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.lifecycle.ViewModelProvider;
+
 import com.aeinae.noticks.R;
-import com.aeinae.noticks.controller.NoteController;
-import com.aeinae.noticks.presenter.Presenter;
+import com.aeinae.noticks.model.Note;
+import com.aeinae.noticks.viewmodel.NoteViewModel;
 
 
-public class MainActivity extends AppCompatActivity implements ActivityView{
+public class MainActivity extends AppCompatActivity {
 
     EditText etTitle;
     EditText etContent;
     View btnAdd;
     TextView tvNotes;
-    Presenter presenter;
+    NoteViewModel viewModel;
+
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -25,13 +28,17 @@ public class MainActivity extends AppCompatActivity implements ActivityView{
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_main);
         bindViews(findViewById(android.R.id.content));
-        presenter = new Presenter(this);
-        presenter.getAllNotes();
-        btnAdd.setOnClickListener(v->{
+        viewModel = new ViewModelProvider(this).get(NoteViewModel.class); // ✅
+         btnAdd.setOnClickListener(v->{
             String title = etTitle.getText().toString();
             String content = etContent.getText().toString();
-            presenter.createNote(title, content);
-
+            viewModel.createNote(title, content);
+        });
+        viewModel.getAllNotes().observe(this, notes->{
+            tvNotes.setText("");
+            for(Note note : notes){
+                tvNotes.append(note.toString() + " ");
+            }
         });
     }
 
@@ -41,21 +48,5 @@ public class MainActivity extends AppCompatActivity implements ActivityView{
         btnAdd = view.findViewById(R.id.btnAdd);
         tvNotes = view.findViewById(R.id.tvNotes);
 
-    }
-
-    @Override
-    public void showNotes(String notes) {
-        tvNotes.setText(notes);
-    }
-
-    @Override
-    public void showError(String message) {
-        tvNotes.setText(message);
-    }
-
-    @Override
-    public void clearInputs() {
-        etTitle.setText("");
-        etContent.setText("");
     }
 }
